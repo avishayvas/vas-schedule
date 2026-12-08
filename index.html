@@ -851,7 +851,7 @@ function renderGrid(ds){
           const dim = (filterSite && j.site!==filterSite) || (filterType && j.type!==filterType);
           const timeStr = j.start ? (j.start + (j.end?'–'+j.end:'')) : '';
           html += `<div class="job st-${j.status}${dim?' dimmed':''}" onclick="event.stopPropagation();openJobModal('${dk}','${j.id}')">
-            ${hasConflict?'<span class="conflict" title="חפיפת שעות"></span>':''}
+            ${hasConflict?'<span class="conflict" title="חפיפת שעות">חפיפה</span>':''}
             ${timeStr?`<span class="jtime">${timeStr}</span> `:''}
             <b>${esc(j.site)}</b>
             ${j.type?`<span class="jtag">${esc(j.type)}</span>`:''}
