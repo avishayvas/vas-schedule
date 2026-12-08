@@ -146,6 +146,7 @@
   .job.st-done{background:var(--done-bg);border-color:#BCDFC7;color:var(--done)}
   .job.st-cancel{background:#F8ECEC;border-color:#E5C9C9;color:var(--cancel);text-decoration:line-through;opacity:.7}
   .job.dimmed{opacity:.25}
+  .jtag.jcall{background:#e8eefb; color:#2c4a8a;}
   .jtag{
     display:inline-block;font-size:.62rem;font-weight:700;letter-spacing:.3px;
     border:1px solid currentColor;border-radius:20px;padding:0 6px;margin-top:2px;opacity:.85;
@@ -853,6 +854,7 @@ function renderGrid(ds){
             ${timeStr?`<span class="jtime">${timeStr}</span> `:''}
             <b>${esc(j.site)}</b>
             ${j.type?`<span class="jtag">${esc(j.type)}</span>`:''}
+            ${j.linkKey?`<span class="jtag jcall" title="מסונכרן אוטומטית מאפליקציית השטח / מרכז המשימות${j.callStatus?' — '+esc(j.callStatus):''}">${({call:'קריאה',task:'משימה',hub:'משרד'})[String(j.linkKey).split(':')[0]]||'מקושר'}${j.callStatus?' · '+esc(j.callStatus):''}</span>`:''}
             ${j.taskId && taskJobsOn(j.taskId,dk).length>1?`<span class="jtag" title="משימה משותפת">🔗 ${taskJobsOn(j.taskId,dk).length}</span>`:''}
             ${j.location?`<span class="loc">${esc(j.location)}</span>`:''}
           </div>`;
@@ -1616,20 +1618,73 @@ let fbTimer = null;
 function scheduleFbSave(){
   clearTimeout(fbTimer);
   setSyncChip('busy','שומר לענן...');
-  fbTimer = setTimeout(fbSaveNow, 1200);
+  fbTimer = setTimeout(()=>{ fbTimer = null; fbSaveNow(); }, 1200);
+}
+/* ---- שמירה בטוחה + סנכרון חי ----
+   מרכז המשימות כותב גם הוא ללו"ז (קריאות שירות ששובצו). כדי ששני מסכים פתוחים לא ידרסו זה את זה:
+   שומרים רק את השינויים המקומיים (מול מה שנטען לאחרונה מהשרת) על גבי המצב העדכני בשרת, בטרנזקציה,
+   ומאזינים לשינויים בזמן אמת. */
+let baseState = null, fbSaving = false;
+const cloneJ = o => JSON.parse(JSON.stringify(o===undefined?null:o));
+function flatJobs(J){ const m = new Map(); Object.entries(J||{}).forEach(([dk,arr])=>(arr||[]).forEach(j=>{ if(j&&j.id) m.set(j.id,{dk,j}); })); return m; }
+function mergeJobs(server, base, local){
+  const S = flatJobs(server), B = flatJobs(base), L = flatJobs(local);
+  L.forEach((v,id)=>{ const b = B.get(id); if(!b || JSON.stringify(b)!==JSON.stringify(v)) S.set(id, v); });
+  B.forEach((v,id)=>{ if(!L.has(id)) S.delete(id); });
+  const out = {}; S.forEach(({dk,j})=>{ (out[dk] = out[dk] || []).push(j); });
+  return out;
+}
+const pickList = (server, base, local) => JSON.stringify(local)!==JSON.stringify(base) ? local : (server || local);
+function applyServer(d){
+  if(Array.isArray(d.workers) && d.workers.length) workers = d.workers;
+  jobs = d.jobs || {};
+  if(Array.isArray(d.sites) && d.sites.length) sites = d.sites;
+  if(Array.isArray(d.types) && d.types.length) types = d.types;
+  Object.values(jobs).forEach(arr=>arr.forEach(j=>{
+    if(j.type===undefined) j.type=''; if(j.start===undefined) j.start=''; if(j.end===undefined) j.end='';
+  }));
+  baseState = cloneJ({ workers, jobs, sites, types });
+  lsSet(KEYS.workers,workers); lsSet(KEYS.jobs,jobs); lsSet(KEYS.sites,sites); lsSet(KEYS.types,types);
 }
 async function fbSaveNow(){
+  if(fbSaving){ scheduleFbSave(); return; }
+  fbSaving = true;
   try{
-    await SCHED_REF.set({
-      version: VERSION,
-      updatedAt: new Date().toISOString(),
-      workers, jobs, sites, types
+    const base = baseState || { workers:[], jobs:{}, sites:[], types:[] };
+    const mine = cloneJ({ workers, jobs, sites, types });
+    let merged = null;
+    await db.runTransaction(async tx=>{
+      const snap = await tx.get(SCHED_REF);
+      const srv = snap.exists ? snap.data() : {};
+      merged = {
+        version: VERSION, updatedAt: new Date().toISOString(),
+        workers: pickList(srv.workers, base.workers, mine.workers),
+        jobs: mergeJobs(srv.jobs || {}, base.jobs, mine.jobs),
+        sites: pickList(srv.sites, base.sites, mine.sites),
+        types: pickList(srv.types, base.types, mine.types),
+      };
+      tx.set(SCHED_REF, merged);
     });
+    applyServer(merged); render();
     setSyncChip('ok','מסונכרן ✓');
   }catch(e){
     setSyncChip('err','שגיאת שמירה');
     console.error('fbSave error', e);
   }
+  fbSaving = false;
+}
+function startLiveSync(onFirst){
+  let first = true;
+  SCHED_REF.onSnapshot(snap=>{
+    if(snap.metadata.hasPendingWrites) return;
+    if(!snap.exists){ if(first){ first = false; fbSaveNow(); } return; }
+    // שינוי מקומי שעוד לא נשמר — לא דורסים; השמירה תמזג אותו עם המצב העדכני
+    if((fbTimer || fbSaving) && !first) return;
+    applyServer(snap.data());
+    render();
+    setSyncChip('ok','מסונכרן ✓');
+    if(first){ first = false; if(onFirst) onFirst(); }
+  }, e=>{ setSyncChip('err','לא מחובר לענן'); console.error('live sync', e); });
 }
 async function fbLoad(){
   try{
@@ -1746,39 +1801,11 @@ async function runImport(name){
   await loadAll();   // טעינה מהירה מ-localStorage
   render();          // רינדור ראשוני מיידי
 
-  // Firebase — מקור האמת
-  try{
-    const snap = await SCHED_REF.get();
-    if(snap.exists){
-      const d = snap.data();
-      if(Array.isArray(d.workers) && d.workers.length) workers = d.workers;
-      if(d.jobs) jobs = d.jobs;
-      if(Array.isArray(d.sites) && d.sites.length) sites = d.sites;
-      if(Array.isArray(d.types) && d.types.length) types = d.types;
-      Object.values(jobs).forEach(arr=>arr.forEach(j=>{
-        if(j.type===undefined) j.type='';
-        if(j.start===undefined) j.start='';
-        if(j.end===undefined) j.end='';
-      }));
-      // שמור ב-localStorage כגיבוי מהיר לפתיחה הבאה
-      lsSet(KEYS.workers,workers); lsSet(KEYS.jobs,jobs);
-      lsSet(KEYS.sites,sites); lsSet(KEYS.types,types);
-      render();
-      setSyncChip('ok','מסונכרן ✓');
-      // ייבוא חד-פעמי אחרי שהנתונים מהענן נטענו — כדי שהבדיקה מול כפילויות תהיה מול המידע האמיתי
-      const importName = new URLSearchParams(location.search).get('import');
-      if(importName){
-        await runImport(importName);
-        history.replaceState(null,'',location.pathname);
-      }
-    } else {
-      // Firebase ריק — דחוף נתונים מקומיים
-      await fbSaveNow();
-    }
-  }catch(e){
-    setSyncChip('err','לא מחובר לענן');
-    console.error('Firebase init error:', e);
-  }
+  // Firebase — מקור האמת, בזמן אמת
+  startLiveSync(async ()=>{
+    const importName = new URLSearchParams(location.search).get('import');
+    if(importName){ await runImport(importName); history.replaceState(null,'',location.pathname); }
+  });
 })();
 </script>
 </body>
