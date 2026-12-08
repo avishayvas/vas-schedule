@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#1D1B16">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<title>VAS Security — לוז עבודה</title>
+<title>VAS Security - לוז עבודה</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -252,7 +252,7 @@
     <div id="sheetBody"></div>
   </div>
 </div>
-<div class="view-badge">צפייה בלבד 👁️</div>
+<div class="view-badge">צפייה בלבד </div>
 
 <script>
 /* ====== Firebase init ====== */
@@ -271,7 +271,7 @@ const SCHED_REF = db.collection('vas').doc('schedule');
 const DAY_NAMES = ['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 const DAY_SHORT = ['א','ב','ג','ד','ה','ו','ש'];
 const MONTH_NAMES = ['ינואר','פברואר','מרץ','אפריל','מאי','יוני','יולי','אוגוסט','ספטמבר','אוקטובר','נובמבר','דצמבר'];
-const STATUS_NAMES = { planned:'', active:'בביצוע 🔧', done:'הושלם ✓', cancel:'בוטל' };
+const STATUS_NAMES = { planned:'', active:'בביצוע ', done:'הושלם ✓', cancel:'בוטל' };
 const ROLE_GROUP = { employee:'עובדי חברה', contractor:'קבלנים' };
 const ROLE_ORDER = ['employee','contractor'];
 
@@ -315,7 +315,7 @@ function renderWorkerFilter(){
   const sel = document.getElementById('workerFilter');
   const cur = sel.value;
   const ws = ROLE_ORDER.flatMap(r=>(DATA.workers||[]).filter(w=>w.role===r));
-  sel.innerHTML = '<option value="">👥 כל העובדים</option>' +
+  sel.innerHTML = '<option value="">כל העובדים</option>' +
     ws.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');
   if([...sel.options].some(o=>o.value===cur)) sel.value = cur;
 }
@@ -335,7 +335,7 @@ function jcardHtml(j, workerById, clickDk){
       <span class="jsite">${esc(j.site)}</span>
       ${j.type?`<span class="jtag">${esc(j.type)}</span>`:''}
     </div>
-    ${j.location?`<div class="jloc">📍 ${esc(j.location)}</div>`:''}
+    ${j.location?`<div class="jloc">${esc(j.location)}</div>`:''}
     ${j.notes?`<div class="jnotes">${esc(j.notes)}</div>`:''}
     ${w?`<span class="jworker ${w.role}">${esc(w.name)}</span>`:''}
     ${STATUS_NAMES[j.status]?`<span class="jstatus">${STATUS_NAMES[j.status]}</span>`:''}
@@ -347,7 +347,7 @@ function showDay(dk){
   const workerById = {}; (DATA.workers||[]).forEach(w=>workerById[w.id]=w);
   const d = new Date(dk+'T00:00');
   document.getElementById('sheetTitle').textContent =
-    'יום ' + DAY_NAMES[d.getDay()] + ' ' + fmtDay(d) + (dayJobs.length ? ' — ' + dayJobs.length + ' עבודות' : '');
+    'יום ' + DAY_NAMES[d.getDay()] + ' ' + fmtDay(d) + (dayJobs.length ? ' - ' + dayJobs.length + ' עבודות' : '');
   document.getElementById('sheetBody').innerHTML =
     dayJobs.length ? dayJobs.map(j=>jcardHtml(j, workerById)).join('') : '<div class="empty-day">— אין שיבוצים —</div>';
   document.getElementById('sheetOverlay').classList.add('open');
@@ -363,17 +363,17 @@ function showJob(dk, jobId){
   document.getElementById('sheetTitle').textContent = 'פרטי עבודה';
   let html = `<div class="jd-site">${esc(j.site)}</div>
     <div class="jd-when">יום ${DAY_NAMES[d.getDay()]} ${fmtDay(d)}${timeStr?' · '+timeStr:''}</div>`;
-  if(j.type) html += `<div class="jd-row"><span class="ico">🔧</span><span><b>סוג עבודה:</b> ${esc(j.type)}</span></div>`;
-  if(j.location) html += `<div class="jd-row"><span class="ico">📍</span><span><b>מיקום:</b> ${esc(j.location)}</span></div>`;
-  if(w) html += `<div class="jd-row"><span class="ico">👤</span><span><b>משובץ:</b> ${esc(w.name)}</span></div>`;
+  if(j.type) html += `<div class="jd-row"><span class="ico"></span><span><b>סוג עבודה:</b> ${esc(j.type)}</span></div>`;
+  if(j.location) html += `<div class="jd-row"><span class="ico"></span><span><b>מיקום:</b> ${esc(j.location)}</span></div>`;
+  if(w) html += `<div class="jd-row"><span class="ico"></span><span><b>משובץ:</b> ${esc(w.name)}</span></div>`;
   if(j.notes){
     html += `<div class="note-box">
-      <div class="nb-title">📋 הערות והנחיות לביצוע</div>
+      <div class="nb-title">הערות והנחיות לביצוע</div>
       <div class="nb-body">${esc(j.notes)}</div>
     </div>`;
   }
   if(j.status && j.status!=='planned'){
-    const stNames = {active:'בביצוע 🔧', done:'הושלם ✓', cancel:'בוטל'};
+    const stNames = {active:'בביצוע ', done:'הושלם ✓', cancel:'בוטל'};
     html += `<div class="jd-status ${j.status}">${stNames[j.status]||''}</div>`;
   }
   document.getElementById('sheetBody').innerHTML = html;
@@ -398,7 +398,7 @@ function render(){
   }
 }
 
-/* ===== שבוע — טבלה ===== */
+/* ===== שבוע - טבלה ===== */
 function renderWeekTable(filterW){
   const ds = weekDates();
   const todayKey = dateKey(new Date());
@@ -441,7 +441,7 @@ function renderWeekTable(filterW){
   return html;
 }
 
-/* ===== שבוע — רשימה ===== */
+/* ===== שבוע - רשימה ===== */
 function renderWeekList(filterW){
   const ds = weekDates(); const todayKey = dateKey(new Date());
   const workerById = {}; (DATA.workers||[]).forEach(w=>workerById[w.id]=w);
@@ -491,17 +491,17 @@ function renderMonth(filterW){
 
 /* ====== init עם Firebase real-time ====== */
 (function init(){
-  document.getElementById('content').innerHTML = '<div class="msg" style="padding:30px 20px"><div style="font-size:1.5rem;margin-bottom:12px">⏳</div>טוען לוז...<br><small style="color:#B5AE9C">מתחבר לשרת</small></div>';
+  document.getElementById('content').innerHTML = '<div class="msg" style="padding:30px 20px"><div style="font-size:1.5rem;margin-bottom:12px"></div>טוען לוז...<br><small style="color:#B5AE9C">מתחבר לשרת</small></div>';
   // timeout אם אין חיבור
   const timeout = setTimeout(()=>{
     if(!initialized){
-      document.getElementById('content').innerHTML = '<div class="msg">⚠️ לא ניתן להתחבר<br><small>בדוק חיבור לאינטרנט ורענן</small></div>';
+      document.getElementById('content').innerHTML = '<div class="msg">לא ניתן להתחבר<br><small>בדוק חיבור לאינטרנט ורענן</small></div>';
     }
   }, 10000);
   SCHED_REF.onSnapshot(snap => {
     clearTimeout(timeout);
     if(!snap.exists){
-      document.getElementById('content').innerHTML = '<div class="msg">הלוז עדיין ריק 📋<br><small>ממתין לשיבוצים מהמנהל</small></div>';
+      document.getElementById('content').innerHTML = '<div class="msg">הלוז עדיין ריק <br><small>ממתין לשיבוצים מהמנהל</small></div>';
       initialized = true;
       return;
     }
@@ -518,13 +518,13 @@ function renderMonth(filterW){
     }
   }, err => {
     clearTimeout(timeout);
-    document.getElementById('content').innerHTML = '<div class="msg">שגיאת חיבור ⚠️<br><small>רענן את הדף</small></div>';
+    document.getElementById('content').innerHTML = '<div class="msg">שגיאת חיבור <br><small>רענן את הדף</small></div>';
     console.error('Firestore error:', err);
   });
 })();
 </script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<title>VAS Security — לוז עבודה</title>
+<title>VAS Security - לוז עבודה</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -770,7 +770,7 @@ function renderMonth(filterW){
     <div id="sheetBody"></div>
   </div>
 </div>
-<div class="view-badge">צפייה בלבד 👁️</div>
+<div class="view-badge">צפייה בלבד </div>
 
 
 </body>

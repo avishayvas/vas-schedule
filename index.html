@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VAS Security — לוז שבועי</title>
+<title>VAS Security - לוז שבועי</title>
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700&family=Frank+Ruhl+Libre:wght@700;900&display=swap" rel="stylesheet">
 <style>
   :root{
@@ -312,7 +312,7 @@
     .week-nav > .btn-ghost{padding:8px 8px;font-size:.74rem;white-space:nowrap}
     .week-nav > .btn-gold{padding:8px 10px;font-size:.74rem}
     .week-label{flex:1;min-width:0;font-size:.74rem;padding:8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    /* סרגל כלים — פס אחד נגלל הצידה במקום ערימת שורות */
+    /* סרגל כלים - פס אחד נגלל הצידה במקום ערימת שורות */
     .toolbar{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding:10px 12px;gap:8px;scrollbar-width:none}
     .toolbar::-webkit-scrollbar{display:none}
     .toolbar button, .toolbar select{flex:0 0 auto;font-size:.78rem;padding:7px 11px;white-space:nowrap}
@@ -322,15 +322,15 @@
     .sync-chip{flex:0 0 auto;white-space:nowrap}
     .thu-banner{margin:0 10px 10px;padding:9px 12px;font-size:.78rem;gap:8px}
     .grid-wrap{padding:0 8px 16px}
-    /* שבוע — עמודת עובד צרה יותר */
+    /* שבוע - עמודת עובד צרה יותר */
     .sched th.worker-col{width:96px;padding-inline-start:8px;font-size:.76rem}
     .sched .worker-cell{padding:5px 6px}
     .sched td{padding:3px}
     .job{font-size:.68rem;padding:4px 6px}
-    /* יום — נכנס במסך בלי גלילה הצידה */
+    /* יום - נכנס במסך בלי גלילה הצידה */
     table.sched.day-view{min-width:0}
     table.sched.day-view .job{font-size:.8rem}
-    /* חודש — נכנס במסך: מספר + כמות עבודות, בלי טקסט חתוך */
+    /* חודש - נכנס במסך: מספר + כמות עבודות, בלי טקסט חתוך */
     table.month{min-width:0}
     .month th{padding:7px 2px;font-size:.7rem}
     .month td{height:58px;padding:3px}
@@ -338,6 +338,7 @@
     .mchip{display:none}
     .mchip.more{display:none}
   }
+  .icon-btn, .wa-btn, .mini-btn { width:auto !important; min-width:0 !important; padding:4px 10px !important; font-size:12.5px !important; font-family:inherit; }
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -347,7 +348,7 @@
 <header>
   <div class="brand">
     <h1>VAS SECURITY</h1>
-    <small>לוז שבועי — צוותים ופרויקטים</small>
+    <small>לוז שבועי - צוותים ופרויקטים</small>
   </div>
   <div class="today-chip" id="todayChip"></div>
   <div class="week-nav">
@@ -364,23 +365,23 @@
 </header>
 
 <div class="toolbar">
-  <button class="btn-light" onclick="openWorkersModal()">👥 עובדים</button>
-  <button class="btn-light" onclick="openSitesModal()">📍 אתרים</button>
-  <button class="btn-light" onclick="openTypesModal()">🏷️ סוגי עבודה</button>
+  <button class="btn-light" onclick="openWorkersModal()">עובדים</button>
+  <button class="btn-light" onclick="openSitesModal()">אתרים</button>
+  <button class="btn-light" onclick="openTypesModal()">סוגי עבודה</button>
   <select id="siteFilter" onchange="render()" title="סינון לפי אתר"></select>
   <select id="typeFilter" onchange="render()" title="סינון לפי סוג עבודה"></select>
-  <button class="btn-light" onclick="window.print()">🖨️ הדפסה</button>
-  <button class="btn-gold" onclick="openWaWeek()">📤 לוז שבועי לעובדים</button>
-  <button class="btn-light" onclick="exportData()">⬇️ גיבוי</button>
-  <button class="btn-light" onclick="document.getElementById('importFile').click()">⬆️ שחזור</button>
+  <button class="btn-light" onclick="window.print()">הדפסה</button>
+  <button class="btn-gold" onclick="openWaWeek()">לוז שבועי לעובדים</button>
+  <button class="btn-light" onclick="exportData()">⬇ גיבוי</button>
+  <button class="btn-light" onclick="document.getElementById('importFile').click()">⬆ שחזור</button>
   <span class="sync-chip" id="syncChip">מתחבר לענן...</span>
   <input type="file" id="importFile" accept=".json" style="display:none" onchange="importData(event)">
   <div class="stats" id="statsBar"></div>
 </div>
 
 <div class="thu-banner" id="thuBanner" style="display:none">
-  🔔 היום יום חמישי — זה הזמן לשלוח לעובדים את הלוז של השבוע הבא
-  <button class="btn-gold" onclick="openWaWeek(1)">📤 שליחה עכשיו</button>
+  היום יום חמישי - זה הזמן לשלוח לעובדים את הלוז של השבוע הבא
+  <button class="btn-gold" onclick="openWaWeek(1)">שליחה עכשיו</button>
 </div>
 
 <div class="grid-wrap" id="gridWrap"></div>
@@ -526,7 +527,7 @@
 <!-- Move day modal -->
 <div class="overlay" id="moveDayOverlay">
   <div class="modal">
-    <h2>📅 העברת יום שלם</h2>
+    <h2>העברת יום שלם</h2>
     <p id="moveDayInfo" style="font-size:.85rem;color:var(--ink-soft);margin-bottom:14px"></p>
     <div class="field">
       <label>לאיזה תאריך להעביר? <span id="moveDayName" style="font-weight:400;color:var(--gold)"></span></label>
@@ -547,7 +548,7 @@
 <!-- Weekly WhatsApp send modal -->
 <div class="overlay" id="waWeekOverlay">
   <div class="modal" style="max-width:560px">
-    <h2>📤 שליחת לוז שבועי לעובדים</h2>
+    <h2>שליחת לוז שבועי לעובדים</h2>
     <div class="field-row">
       <div class="field">
         <label>לאיזה שבוע לשלוח?</label>
@@ -562,13 +563,13 @@
       </div>
     </div>
     <div style="background:var(--gold-soft);border:1px solid #E0C98A;border-radius:10px;padding:10px 12px;margin-bottom:12px">
-      <div style="font-weight:700;font-size:.84rem;margin-bottom:4px">📢 שליחה מרוכזת לקבוצת החברה</div>
-      <div style="font-size:.75rem;color:#6E5510;margin-bottom:8px">הודעה אחת עם הלוז של כולם, מסודרת לפי ימים. וואטסאפ ייפתח עם מסך בחירה — בוחרים את הקבוצה ושולחים.</div>
-      <button class="wa-send-btn" onclick="waGroupSend()">💬 פתיחה בוואטסאפ</button>
-      <button class="mini-btn" style="margin-inline-start:6px" title="העתקת ההודעה" onclick="waGroupCopy()">📋 העתקה</button>
+      <div style="font-weight:700;font-size:.84rem;margin-bottom:4px">שליחה מרוכזת לקבוצת החברה</div>
+      <div style="font-size:.75rem;color:#6E5510;margin-bottom:8px">הודעה אחת עם הלוז של כולם, מסודרת לפי ימים. וואטסאפ ייפתח עם מסך בחירה - בוחרים את הקבוצה ושולחים.</div>
+      <button class="wa-send-btn" onclick="waGroupSend()">פתיחה בוואטסאפ</button>
+      <button class="mini-btn" style="margin-inline-start:6px" title="העתקת ההודעה" onclick="waGroupCopy()">העתקה</button>
     </div>
     <p style="font-size:.78rem;color:var(--ink-soft);margin-bottom:10px">
-      או פרטני — לחיצה על 💬 פותחת וואטסאפ עם ההודעה מוכנה — נשאר רק ללחוץ שליחה ולחזור לכאן לעובד הבא. עובד בלי טלפון? 📋 מעתיק את ההודעה.
+      או פרטני - לחיצה על פותחת וואטסאפ עם ההודעה מוכנה - נשאר רק ללחוץ שליחה ולחזור לכאן לעובד הבא. עובד בלי טלפון? מעתיק את ההודעה.
     </p>
     <div class="wlist" id="waWeekList" style="max-height:340px"></div>
     <div class="modal-actions">
@@ -650,10 +651,10 @@ function visibleDates(){
 
 /* ====== storage ======
    בתוך Claude: window.storage (ענן). מחוץ לקלוד (GitHub Pages / קובץ מקומי): localStorage של הדפדפן. */
-/* localStorage — simple cache */
+/* localStorage - simple cache */
 function lsGet(key){ try{ return JSON.parse(localStorage.getItem(key)); }catch(e){ return null; } }
 function lsSet(key,val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){} }
-/* shim — persist functions still call sSet/sGet internally */
+/* shim - persist functions still call sSet/sGet internally */
 async function sGet(key){ return lsGet(key); }
 async function sSet(key,val){ lsSet(key, val); }
 async function persistWorkers(){ lsSet(KEYS.workers, workers); scheduleFbSave(); }
@@ -669,7 +670,7 @@ function buildDefaultWorkers(){
 }
 
 async function loadAll(){
-  /* טוען מ-localStorage — גיבוי מהיר לפני Firebase */
+  /* טוען מ-localStorage - גיבוי מהיר לפני Firebase */
   workers = lsGet(KEYS.workers) || [];
   jobs    = lsGet(KEYS.jobs)    || {};
   sites   = lsGet(KEYS.sites)   || [];
@@ -810,7 +811,7 @@ function renderGrid(ds){
     wrap.innerHTML = `<div class="empty-state">
       <h2>עדיין אין עובדים בלוז</h2>
       <p>מתחילים בהוספת עובדים שכירים וקבלנים</p><br>
-      <button class="btn-gold" onclick="openWorkersModal()">👥 הוספת עובדים</button>
+      <button class="btn-gold" onclick="openWorkersModal()">הוספת עובדים</button>
     </div>`;
     return;
   }
@@ -822,7 +823,7 @@ function renderGrid(ds){
   let html = `<table class="sched${ds.length===1?' day-view':''}"><thead><tr><th class="worker-col">עובד</th>`;
   ds.forEach(d=>{
     const isToday = dateKey(d)===todayKey;
-    html += `<th class="day-h ${isToday?'today-col':''}" onclick="openMoveDay('${dateKey(d)}')" title="לחיצה — העברת כל העבודות של היום לתאריך אחר">${DAY_NAMES[d.getDay()]}<span class="dnum">${fmtDay(d)}</span></th>`;
+    html += `<th class="day-h ${isToday?'today-col':''}" onclick="openMoveDay('${dateKey(d)}')" title="לחיצה - העברת כל העבודות של היום לתאריך אחר">${DAY_NAMES[d.getDay()]}<span class="dnum">${fmtDay(d)}</span></th>`;
   });
   html += '</tr></thead><tbody>';
 
@@ -834,7 +835,7 @@ function renderGrid(ds){
       html += `<tr><td class="worker-cell">
         <div class="worker-top">
           <div class="worker-name">${esc(w.name)}</div>
-          ${w.phone?`<button class="wa-btn" title="שליחת הלוז השבועי בוואטסאפ" onclick="sendWeekWA('${w.id}')">💬</button>`:''}
+          ${w.phone?`<button class="wa-btn" title="שליחת הלוז השבועי בוואטסאפ" onclick="sendWeekWA('${w.id}')">וואטסאפ</button>`:''}
         </div>
         <span class="worker-role role-${role}">${ROLE_NAMES[role]}</span>
         ${w.title?`<div class="worker-title">${esc(w.title)}</div>`:''}
@@ -850,12 +851,12 @@ function renderGrid(ds){
           const dim = (filterSite && j.site!==filterSite) || (filterType && j.type!==filterType);
           const timeStr = j.start ? (j.start + (j.end?'–'+j.end:'')) : '';
           html += `<div class="job st-${j.status}${dim?' dimmed':''}" onclick="event.stopPropagation();openJobModal('${dk}','${j.id}')">
-            ${hasConflict?'<span class="conflict" title="חפיפת שעות">⚠️</span>':''}
+            ${hasConflict?'<span class="conflict" title="חפיפת שעות"></span>':''}
             ${timeStr?`<span class="jtime">${timeStr}</span> `:''}
             <b>${esc(j.site)}</b>
             ${j.type?`<span class="jtag">${esc(j.type)}</span>`:''}
-            ${j.linkKey?`<span class="jtag jcall" title="מסונכרן אוטומטית מאפליקציית השטח / מרכז המשימות${j.callStatus?' — '+esc(j.callStatus):''}">${({call:'קריאה',task:'משימה',hub:'משרד'})[String(j.linkKey).split(':')[0]]||'מקושר'}${j.callStatus?' · '+esc(j.callStatus):''}</span>`:''}
-            ${j.taskId && taskJobsOn(j.taskId,dk).length>1?`<span class="jtag" title="משימה משותפת">🔗 ${taskJobsOn(j.taskId,dk).length}</span>`:''}
+            ${j.linkKey?`<span class="jtag jcall" title="מסונכרן אוטומטית מאפליקציית השטח / מרכז המשימות${j.callStatus?' - '+esc(j.callStatus):''}">${({call:'קריאה',task:'משימה',hub:'משרד'})[String(j.linkKey).split(':')[0]]||'מקושר'}${j.callStatus?' · '+esc(j.callStatus):''}</span>`:''}
+            ${j.taskId && taskJobsOn(j.taskId,dk).length>1?`<span class="jtag" title="משימה משותפת">${taskJobsOn(j.taskId,dk).length}</span>`:''}
             ${j.location?`<span class="loc">${esc(j.location)}</span>`:''}
           </div>`;
         });
@@ -886,19 +887,19 @@ function renderMonthGrid(){
       let dayJobs = (jobs[dk]||[]).filter(j=>j.status!=='cancel');
       if(filterSite) dayJobs = dayJobs.filter(j=>j.site===filterSite);
       if(filterType) dayJobs = dayJobs.filter(j=>j.type===filterType);
-      // קיבוץ למשימות: לפי taskId, ובלעדיו — לפי אתר+שעה
+      // קיבוץ למשימות: לפי taskId, ובלעדיו - לפי אתר+שעה
       const groups = {};
       dayJobs.forEach(j=>{
         const key = j.taskId || (j.site+'|'+(j.start||'')+'|'+(j.type||''));
         (groups[key] = groups[key]||[]).push(j);
       });
       const entries = Object.values(groups);
-      html += `<td class="${inMonth?'':'other-month'} ${isToday?'today-col':''}" onclick="gotoDay('${dk}')" title="לחיצה — מעבר לתצוגת יום">
+      html += `<td class="${inMonth?'':'other-month'} ${isToday?'today-col':''}" onclick="gotoDay('${dk}')" title="לחיצה - מעבר לתצוגת יום">
         <div class="mnum">${d.getDate()}${dayJobs.length?`<span class="badge">${dayJobs.length}</span>`:''}</div>`;
       entries.slice(0,3).forEach(g=>{
         const j = g[0];
         const names = g.length<=2 ? g.map(x=>wname(x.workerId)).join(', ') : g.length+' עובדים';
-        html += `<div class="mchip job st-${j.status}" onclick="event.stopPropagation();openJobModal('${dk}','${j.id}')" title="${esc(j.site)} — ${esc(g.map(x=>wname(x.workerId)).join(', '))}">
+        html += `<div class="mchip job st-${j.status}" onclick="event.stopPropagation();openJobModal('${dk}','${j.id}')" title="${esc(j.site)} - ${esc(g.map(x=>wname(x.workerId)).join(', '))}">
           <b>${esc(j.site)}</b> <span class="cnt">(${esc(names)})</span></div>`;
       });
       if(entries.length>3) html += `<div class="mchip more">＋ עוד ${entries.length-3} משימות...</div>`;
@@ -948,7 +949,7 @@ function fillSiteSelect(selected){
   sel.innerHTML = sites.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('') +
     '<option value="__new__">＋ אתר חדש...</option>';
   if(selected && sites.includes(selected)) sel.value = selected;
-  else if(selected){ // אתר שלא ברשימה (נתון ישן) — מוסיפים זמנית
+  else if(selected){ // אתר שלא ברשימה (נתון ישן) - מוסיפים זמנית
     sel.insertAdjacentHTML('afterbegin', `<option value="${esc(selected)}">${esc(selected)}</option>`);
     sel.value = selected;
   }
@@ -990,7 +991,7 @@ function setMultiMode(on){
 }
 function toggleMultiWorker(){
   setMultiMode(!multiMode);
-  // בעריכת עבודה קיימת — סימון מראש של העובד הנוכחי כשעוברים למצב משימה
+  // בעריכת עבודה קיימת - סימון מראש של העובד הנוכחי כשעוברים למצב משימה
   if(multiMode && editingJob){
     const j = (jobs[editingJob.dateKey]||[]).find(x=>x.id===editingJob.id);
     if(j) checkMultiWorkers(taskWorkerIds(j, editingJob.dateKey));
@@ -1003,7 +1004,7 @@ function renderMultiWorkerBox(){
       const grp = workers.filter(w=>w.role===role);
       if(!grp.length) return '';
       return `<div class="grp">${ROLE_GROUP[role]}</div>` + grp.map(w=>
-        `<label><input type="checkbox" value="${w.id}"> ${esc(w.name)}${w.title?' — '+esc(w.title):''}</label>`).join('');
+        `<label><input type="checkbox" value="${w.id}"> ${esc(w.name)}${w.title?' - '+esc(w.title):''}</label>`).join('');
     }).join('');
 }
 function checkMultiWorkers(ids){
@@ -1058,7 +1059,7 @@ function openJobModal(dk, jobId, presetWorker){
   editingJob = jobId ? {dateKey:dk, id:jobId} : null;
   const wSel = document.getElementById('jobWorker');
   wSel.innerHTML = ROLE_ORDER.flatMap(r=>workers.filter(w=>w.role===r)).map(w=>
-    `<option value="${w.id}">${esc(w.name)} (${ROLE_NAMES[w.role]}${w.title?' — '+esc(w.title):''})</option>`).join('');
+    `<option value="${w.id}">${esc(w.name)} (${ROLE_NAMES[w.role]}${w.title?' - '+esc(w.title):''})</option>`).join('');
   document.getElementById('jobSiteNew').value='';
   document.getElementById('jobTypeNew').value='';
   setMultiMode(false);
@@ -1075,7 +1076,7 @@ function openJobModal(dk, jobId, presetWorker){
     const j = (jobs[dk]||[]).find(x=>x.id===jobId);
     if(!j) return;
     document.getElementById('jobModalTitle').textContent = 'עריכת עבודה';
-    // משימה משותפת — מציגים מיד את כל העובדים עם וי
+    // משימה משותפת - מציגים מיד את כל העובדים עם וי
     const twIds = taskWorkerIds(j, dk);
     const tDates = j.taskId ? taskDates(j.taskId) : [dk];
     if(twIds.length > 1){
@@ -1084,7 +1085,7 @@ function openJobModal(dk, jobId, presetWorker){
       document.getElementById('multiToggle').style.display = 'none';
       const info = document.getElementById('taskInfo');
       info.style.display = 'block';
-      info.textContent = '🔗 משימה משותפת — ' + twIds.length + ' עובדים ביום זה' +
+      info.textContent = 'משימה משותפת - ' + twIds.length + ' עובדים ביום זה' +
         (tDates.length>1 ? ' • ' + tDates.length + ' ימים' : '') +
         '. סימון או הסרת וי מעדכן את כולם בבת אחת.';
     }
@@ -1171,7 +1172,7 @@ async function saveJob(){
       const taskId = j.taskId;
       const applyAll = document.getElementById('taskAllDays').checked;
       if(applyAll && newDk !== srcDk){
-        toast('שינוי תאריך אפשרי רק ליום בודד — בטל את "כל ימי המשימה"'); return;
+        toast('שינוי תאריך אפשרי רק ליום בודד - בטל את "כל ימי המשימה"'); return;
       }
       const scopeDates = applyAll ? taskDates(taskId) : [srcDk];
       let touched = 0;
@@ -1206,7 +1207,7 @@ async function saveJob(){
     // ===== עריכת עובד יחיד =====
     const applyAll = document.getElementById('taskAllDays').checked;
     if(applyAll && j.taskId){
-      if(newDk !== srcDk){ toast('שינוי תאריך אפשרי רק ליום בודד — בטל את "כל ימי המשימה"'); return; }
+      if(newDk !== srcDk){ toast('שינוי תאריך אפשרי רק ליום בודד - בטל את "כל ימי המשימה"'); return; }
       // עדכון פרטי העבודה של אותו עובד בכל ימי המשימה
       taskDates(j.taskId).forEach(dk0=>{
         (jobs[dk0]||[]).filter(x=>x.taskId===j.taskId && x.workerId===j.workerId)
@@ -1226,7 +1227,7 @@ async function saveJob(){
     return;
   }
 
-  // עבודה חדשה — עובד יחיד או קבוצה
+  // עבודה חדשה - עובד יחיד או קבוצה
   let workerIds;
   if(multiMode){
     workerIds = [...document.querySelectorAll('#multiWorkerBox input:checked')].map(i=>i.value);
@@ -1234,7 +1235,7 @@ async function saveJob(){
   } else {
     workerIds = [document.getElementById('jobWorker').value];
   }
-  // רשימת התאריכים — יום בודד או טווח
+  // רשימת התאריכים - יום בודד או טווח
   let dks = [newDk];
   if(rangeMode){
     const endV = document.getElementById('jobDateEnd').value;
@@ -1300,7 +1301,7 @@ function openMoveDay(dk){
   moveDaySrc = dk;
   const d = new Date(dk+'T00:00');
   document.getElementById('moveDayInfo').textContent =
-    'יום ' + FULL_DAY_NAMES[d.getDay()] + ' ' + fmtDay(d) + ' — ' + dayJobs.length + ' עבודות יעברו יחד לתאריך שתבחר.';
+    'יום ' + FULL_DAY_NAMES[d.getDay()] + ' ' + fmtDay(d) + ' - ' + dayJobs.length + ' עבודות יעברו יחד לתאריך שתבחר.';
   document.getElementById('moveDayTarget').value = dk;
   updateMoveDayName();
   document.getElementById('moveDayOverlay').classList.add('open');
@@ -1321,7 +1322,7 @@ function shiftMoveDay(n){
 async function moveDayDo(){
   const target = document.getElementById('moveDayTarget').value;
   if(!moveDaySrc || !target){ toast('חסר תאריך יעד'); return; }
-  if(target===moveDaySrc){ toast('זה אותו תאריך 🙂'); return; }
+  if(target===moveDaySrc){ toast('זה אותו תאריך '); return; }
   const moving = jobs[moveDaySrc]||[];
   const n = moving.length;
   jobs[target] = (jobs[target]||[]).concat(moving);
@@ -1341,7 +1342,7 @@ function buildWeekMsg(w, ds){
     const dk = dateKey(d);
     const dayJobs = (jobs[dk]||[]).filter(j=>j.workerId===w.id && j.status!=='cancel').sort(jobSort);
     if(dayJobs.length===0) return;
-    lines.push('📅 יום ' + DAY_NAMES[d.getDay()] + ' ' + fmtDay(d) + ':');
+    lines.push('יום ' + DAY_NAMES[d.getDay()] + ' ' + fmtDay(d) + ':');
     dayJobs.forEach(j=>{
       const t = j.start ? (j.start + (j.end?'-'+j.end:'') + ' ') : '';
       lines.push('• ' + t + j.site + (j.type?' ['+j.type+']':'') + (j.location?' – '+j.location:'') + (j.notes?' ('+j.notes+')':''));
@@ -1349,7 +1350,7 @@ function buildWeekMsg(w, ds){
     });
     lines.push('');
   });
-  lines.push('בהצלחה! 💪 VAS Security');
+  lines.push('בהצלחה! VAS Security');
   return { text: lines.join('\n'), count };
 }
 function waPhoneIntl(phone){
@@ -1369,13 +1370,13 @@ function sendWeekWA(workerId){
 function buildGroupWeekMsg(ds){
   const wname = id => { const w = workers.find(x=>x.id===id); return w ? w.name : '?'; };
   const last = ds[ds.length-1];
-  let lines = ['📋 לוז שבועי — VAS Security', fmtDay(ds[0]) + ' – ' + fmtDay(last) + '.' + last.getFullYear(), ''];
+  let lines = ['לוז שבועי - VAS Security', fmtDay(ds[0]) + ' – ' + fmtDay(last) + '.' + last.getFullYear(), ''];
   let count = 0;
   ds.forEach(d=>{
     const dk = dateKey(d);
     const dayJobs = (jobs[dk]||[]).filter(j=>j.status!=='cancel').sort(jobSort);
     if(!dayJobs.length) return;
-    lines.push('📅 יום ' + DAY_NAMES[d.getDay()] + ' ' + fmtDay(d) + ':');
+    lines.push('יום ' + DAY_NAMES[d.getDay()] + ' ' + fmtDay(d) + ':');
     const groups = {};
     dayJobs.forEach(j=>{
       const key = j.taskId || [j.site, j.start||'', j.end||'', j.type||'', j.location||'', j.notes||''].join('|');
@@ -1384,12 +1385,12 @@ function buildGroupWeekMsg(ds){
     Object.values(groups).forEach(g=>{
       const j = g[0];
       const t = j.start ? (j.start + (j.end?'-'+j.end:'') + ' ') : '';
-      lines.push('• ' + t + j.site + (j.type?' ['+j.type+']':'') + ' — ' + g.map(x=>wname(x.workerId)).join(', ') + (j.location?' ('+j.location+')':'') + (j.notes && !j.location?' ('+j.notes+')':''));
+      lines.push('• ' + t + j.site + (j.type?' ['+j.type+']':'') + ' - ' + g.map(x=>wname(x.workerId)).join(', ') + (j.location?' ('+j.location+')':'') + (j.notes && !j.location?' ('+j.notes+')':''));
       count++;
     });
     lines.push('');
   });
-  lines.push('בהצלחה! 💪');
+  lines.push('בהצלחה! ');
   return { text: lines.join('\n'), count };
 }
 function waGroupSend(){
@@ -1400,12 +1401,12 @@ function waGroupSend(){
 async function waGroupCopy(){
   const msg = buildGroupWeekMsg(waWeekDs());
   if(!msg.count){ toast('אין שיבוצים בשבוע שנבחר'); return; }
-  try{ await navigator.clipboard.writeText(msg.text); toast('ההודעה הועתקה — הדבק בקבוצה'); }
+  try{ await navigator.clipboard.writeText(msg.text); toast('ההודעה הועתקה - הדבק בקבוצה'); }
   catch(e){ toast('ההעתקה נכשלה'); }
 }
 
 /* ====== weekly send modal ====== */
-let waSent = {};   // סימון "נשלח" — לפי שבוע+עובד, נשמר מקומית במכשיר
+let waSent = {};   // סימון "נשלח" - לפי שבוע+עובד, נשמר מקומית במכשיר
 function lsWaSent(){ return lsGet('vas-schedule:wa-sent') || {}; }
 function waWeekDs(){
   const off = +document.getElementById('waWeekSel').value;
@@ -1414,7 +1415,7 @@ function waWeekDs(){
   return Array.from({length:6},(_,i)=>{ const d=new Date(ws); d.setDate(d.getDate()+i); return d; });
 }
 function openWaWeek(presetNext){
-  // ביום חמישי ואילך — ברירת המחדל היא השבוע הבא
+  // ביום חמישי ואילך - ברירת המחדל היא השבוע הבא
   const dow = new Date().getDay();
   document.getElementById('waWeekSel').value = (presetNext===1 || dow>=4) ? '1' : '0';
   waSent = lsWaSent();
@@ -1439,9 +1440,9 @@ function renderWaWeekList(){
     }
     return `<div class="wrow${sent?' sent':''}" id="waRow-${w.id}">
       <span class="worker-role role-${w.role}">${ROLE_NAMES[w.role]}</span>
-      <div class="winfo"><b>${esc(w.name)}</b><span>${msg.count} שיבוצים${w.phone ? '' : ' • ⚠️ אין טלפון'}</span></div>
-      ${w.phone ? `<button class="wa-send-btn" onclick="waSendTo('${w.id}')">💬 שליחה</button>` : ''}
-      <button class="mini-btn" title="העתקת ההודעה" onclick="waCopyMsg('${w.id}')">📋</button>
+      <div class="winfo"><b>${esc(w.name)}</b><span>${msg.count} שיבוצים${w.phone ? '' : ' • אין טלפון'}</span></div>
+      ${w.phone ? `<button class="wa-send-btn" onclick="waSendTo('${w.id}')">שליחה</button>` : ''}
+      <button class="mini-btn" title="העתקת ההודעה" onclick="waCopyMsg('${w.id}')">העתקה</button>
     </div>`;
   }).join('') || '<p style="text-align:center;color:var(--ink-soft);padding:14px">אין עובדים</p>';
 }
@@ -1461,7 +1462,7 @@ function waSendTo(wid){
 async function waCopyMsg(wid){
   const w = workers.find(x=>x.id===wid); if(!w) return;
   const msg = buildWeekMsg(w, waWeekDs());
-  try{ await navigator.clipboard.writeText(msg.text); toast('ההודעה הועתקה — אפשר להדביק בכל מקום'); waMarkSent(wid); }
+  try{ await navigator.clipboard.writeText(msg.text); toast('ההודעה הועתקה - אפשר להדביק בכל מקום'); waMarkSent(wid); }
   catch(e){ toast('ההעתקה נכשלה'); }
 }
 
@@ -1479,8 +1480,8 @@ function renderWorkersList(){
     <div class="wrow">
       <span class="worker-role role-${w.role}">${ROLE_NAMES[w.role]}</span>
       <div class="winfo"><b>${esc(w.name)}</b><span>${esc(w.title||'')}${w.title&&w.phone?' • ':''}${esc(w.phone||'')}</span></div>
-      <button class="icon-btn edit" title="עריכה" onclick="editWorker('${w.id}')">✏️</button>
-      <button class="icon-btn" title="מחיקה" onclick="removeWorker('${w.id}')">🗑️</button>
+      <button class="icon-btn edit" title="עריכה" onclick="editWorker('${w.id}')">עריכה</button>
+      <button class="icon-btn" title="מחיקה" onclick="removeWorker('${w.id}')">מחיקה</button>
     </div>`).join('');
 }
 function resetWorkerForm(){
@@ -1541,8 +1542,8 @@ function renderSitesList(){
   if(sites.length===0){ el.innerHTML = '<p style="color:var(--ink-soft);font-size:.85rem;text-align:center;padding:14px">אין אתרים עדיין</p>'; return; }
   el.innerHTML = sites.map((s,i)=>`
     <div class="wrow">
-      <div class="winfo"><b>📍 ${esc(s)}</b></div>
-      <button class="icon-btn" title="מחיקה" onclick="removeSite(${i})">🗑️</button>
+      <div class="winfo"><b>${esc(s)}</b></div>
+      <button class="icon-btn" title="מחיקה" onclick="removeSite(${i})">מחיקה</button>
     </div>`).join('');
 }
 async function addSite(){
@@ -1574,8 +1575,8 @@ function renderTypesList(){
   if(types.length===0){ el.innerHTML = '<p style="color:var(--ink-soft);font-size:.85rem;text-align:center;padding:14px">אין סוגי עבודה עדיין</p>'; return; }
   el.innerHTML = types.map((t,i)=>`
     <div class="wrow">
-      <div class="winfo"><b>🏷️ ${esc(t)}</b></div>
-      <button class="icon-btn" title="מחיקה" onclick="removeType(${i})">🗑️</button>
+      <div class="winfo"><b>${esc(t)}</b></div>
+      <button class="icon-btn" title="מחיקה" onclick="removeType(${i})">מחיקה</button>
     </div>`).join('');
 }
 async function addType(){
@@ -1678,7 +1679,7 @@ function startLiveSync(onFirst){
   SCHED_REF.onSnapshot(snap=>{
     if(snap.metadata.hasPendingWrites) return;
     if(!snap.exists){ if(first){ first = false; fbSaveNow(); } return; }
-    // שינוי מקומי שעוד לא נשמר — לא דורסים; השמירה תמזג אותו עם המצב העדכני
+    // שינוי מקומי שעוד לא נשמר - לא דורסים; השמירה תמזג אותו עם המצב העדכני
     if((fbTimer || fbSaving) && !first) return;
     applyServer(snap.data());
     render();
@@ -1801,7 +1802,7 @@ async function runImport(name){
   await loadAll();   // טעינה מהירה מ-localStorage
   render();          // רינדור ראשוני מיידי
 
-  // Firebase — מקור האמת, בזמן אמת
+  // Firebase - מקור האמת, בזמן אמת
   startLiveSync(async ()=>{
     const importName = new URLSearchParams(location.search).get('import');
     if(importName){ await runImport(importName); history.replaceState(null,'',location.pathname); }
