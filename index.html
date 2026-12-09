@@ -676,7 +676,7 @@ async function loadAll(){
   sites   = lsGet(KEYS.sites)   || [];
   types   = lsGet(KEYS.types)   || [];
   /* ברירות מחדל אם אין כלום */
-  if(!workers.length) workers = buildDefaultWorkers();
+  /* בלי ברירות מחדל: רשימת העובדים מגיעה מהשרת בלבד */
   if(!sites.length)   sites   = [...DEFAULT_SITES];
   if(!types.length)   types   = [...DEFAULT_TYPES];
   /* תיקון שדות חסרים */
@@ -701,9 +701,9 @@ function buildDefaultWorkers(){
 async function loadAll(){
   const meta = await sGet(KEYS.meta);
   if(!meta){
-    workers = buildDefaultWorkers(); sites = [...DEFAULT_SITES]; types = [...DEFAULT_TYPES]; jobs = {};
+    /* דפדפן חדש: לא בונים רשימת ברירת מחדל ולא שומרים לענן. הנתונים נטענים מהשרת. */
+    workers = []; sites = []; types = []; jobs = {};
     await sSet(KEYS.meta, {version:VERSION, createdAt:new Date().toISOString()});
-    await persistWorkers(); await persistJobs(); await persistSites(); await persistTypes();
     return;
   }
   workers = (await sGet(KEYS.workers)) || [];
@@ -1635,7 +1635,12 @@ function mergeJobs(server, base, local){
   const out = {}; S.forEach(({dk,j})=>{ (out[dk] = out[dk] || []).push(j); });
   return out;
 }
-const pickList = (server, base, local) => JSON.stringify(local)!==JSON.stringify(base) ? local : (server || local);
+const pickList = (server, base, local) => {
+  if(JSON.stringify(local)===JSON.stringify(base)) return server || local;
+  /* הגנה: רשימה מקומית ריקה לא מוחקת רשימה קיימת בשרת */
+  if((!local || !local.length) && server && server.length) return server;
+  return local;
+};
 function applyServer(d){
   if(Array.isArray(d.workers) && d.workers.length) workers = d.workers;
   jobs = d.jobs || {};
@@ -1649,9 +1654,11 @@ function applyServer(d){
 }
 async function fbSaveNow(){
   if(fbSaving){ scheduleFbSave(); return; }
+  /* אין שמירה לפני שנטען המצב מהשרת: שמירה מוקדמת דרסה את רשימת העובדים */
+  if(!baseState){ setSyncChip('busy','מתחבר לענן...'); return; }
   fbSaving = true;
   try{
-    const base = baseState || { workers:[], jobs:{}, sites:[], types:[] };
+    const base = baseState;
     const mine = cloneJ({ workers, jobs, sites, types });
     let merged = null;
     await db.runTransaction(async tx=>{
@@ -1678,7 +1685,7 @@ function startLiveSync(onFirst){
   let first = true;
   SCHED_REF.onSnapshot(snap=>{
     if(snap.metadata.hasPendingWrites) return;
-    if(!snap.exists){ if(first){ first = false; fbSaveNow(); } return; }
+    if(!snap.exists){ if(first){ first = false; if(!workers.length) workers = buildDefaultWorkers(); if(!sites.length) sites=[...DEFAULT_SITES]; if(!types.length) types=[...DEFAULT_TYPES]; baseState = { workers:[], jobs:{}, sites:[], types:[] }; fbSaveNow(); } return; }
     // שינוי מקומי שעוד לא נשמר - לא דורסים; השמירה תמזג אותו עם המצב העדכני
     if((fbTimer || fbSaving) && !first) return;
     applyServer(snap.data());
