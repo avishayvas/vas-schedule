@@ -587,6 +587,9 @@ const VERSION = 3;
 const DAY_NAMES = ['ראשון','שני','שלישי','רביעי','חמישי','שישי'];
 const ROLE_NAMES = { employee:'עובד חברה', contractor:'קבלן' };
 const ROLE_ORDER = ['employee','contractor'];
+/* עובד בארכיון מופיע רק בטווח שבו יש לו שיבוץ; בבחירות לשיבוץ חדש מופיעים רק עובדים פעילים */
+const activeW = w => !w.archived;
+function hasJobsIn(wid, dks){ return dks.some(dk=>(jobs[dk]||[]).some(j=>j.workerId===wid)); }
 const ROLE_GROUP = { employee:'עובדי חברה', contractor:'קבלנים' };
 const STATUS_NAMES = { planned:'מתוכנן', active:'בביצוע', done:'הושלם', cancel:'בוטל' };
 
@@ -828,7 +831,8 @@ function renderGrid(ds){
   html += '</tr></thead><tbody>';
 
   ROLE_ORDER.forEach(role=>{
-    const group = workers.filter(w=>w.role===role);
+    const dksV = ds.map(dateKey);
+    const group = workers.filter(w=>w.role===role && (activeW(w) || hasJobsIn(w.id, dksV)));
     if(group.length===0) return;
     html += `<tr class="group-row"><td colspan="${ds.length+1}">${ROLE_GROUP[role]} (${group.length})</td></tr>`;
     group.forEach(w=>{
@@ -1001,7 +1005,7 @@ function renderMultiWorkerBox(){
   const box = document.getElementById('multiWorkerBox');
   box.innerHTML = '<button type="button" class="multi-all" onclick="multiSelectAll(this)">סמן את כולם</button>' +
     ROLE_ORDER.map(role=>{
-      const grp = workers.filter(w=>w.role===role);
+      const grp = workers.filter(w=>w.role===role && activeW(w));
       if(!grp.length) return '';
       return `<div class="grp">${ROLE_GROUP[role]}</div>` + grp.map(w=>
         `<label><input type="checkbox" value="${w.id}"> ${esc(w.name)}${w.title?' - '+esc(w.title):''}</label>`).join('');
@@ -1058,7 +1062,8 @@ function shiftJobDate(n){
 function openJobModal(dk, jobId, presetWorker){
   editingJob = jobId ? {dateKey:dk, id:jobId} : null;
   const wSel = document.getElementById('jobWorker');
-  wSel.innerHTML = ROLE_ORDER.flatMap(r=>workers.filter(w=>w.role===r)).map(w=>
+  const curW = jobId ? ((jobs[dk]||[]).find(j=>j.id===jobId)||{}).workerId : '';
+  wSel.innerHTML = ROLE_ORDER.flatMap(r=>workers.filter(w=>w.role===r && (activeW(w) || w.id===curW))).map(w=>
     `<option value="${w.id}">${esc(w.name)} (${ROLE_NAMES[w.role]}${w.title?' - '+esc(w.title):''})</option>`).join('');
   document.getElementById('jobSiteNew').value='';
   document.getElementById('jobTypeNew').value='';
@@ -1429,7 +1434,7 @@ function renderWaWeekList(){
   const last = ds[ds.length-1];
   document.getElementById('waWeekRange').textContent = fmtDay(ds[0]) + ' – ' + fmtDay(last) + '.' + last.getFullYear();
   const el = document.getElementById('waWeekList');
-  el.innerHTML = ROLE_ORDER.flatMap(role=>workers.filter(w=>w.role===role)).map(w=>{
+  el.innerHTML = ROLE_ORDER.flatMap(role=>workers.filter(w=>w.role===role && (activeW(w) || hasJobsIn(w.id, ds.map(dateKey))))).map(w=>{
     const msg = buildWeekMsg(w, ds);
     const sent = !!waSent[waKey(ds, w.id)];
     if(msg.count===0){
@@ -1476,13 +1481,19 @@ function closeWorkersModal(){ document.getElementById('workersOverlay').classLis
 function renderWorkersList(){
   const el = document.getElementById('workersList');
   if(workers.length===0){ el.innerHTML = '<p style="color:var(--ink-soft);font-size:.85rem;text-align:center;padding:14px">אין עובדים עדיין</p>'; return; }
-  el.innerHTML = ROLE_ORDER.flatMap(role=>workers.filter(w=>w.role===role)).map(w=>`
-    <div class="wrow">
+  const row = w=>`
+    <div class="wrow"${w.archived?' style="opacity:.6"':''}>
       <span class="worker-role role-${w.role}">${ROLE_NAMES[w.role]}</span>
-      <div class="winfo"><b>${esc(w.name)}</b><span>${esc(w.title||'')}${w.title&&w.phone?' • ':''}${esc(w.phone||'')}</span></div>
+      <div class="winfo"><b>${esc(w.name)}</b><span>${w.archived?'בארכיון • ':''}${esc(w.title||'')}${w.title&&w.phone?' • ':''}${esc(w.phone||'')}</span></div>
       <button class="icon-btn edit" title="עריכה" onclick="editWorker('${w.id}')">עריכה</button>
-      <button class="icon-btn" title="מחיקה" onclick="removeWorker('${w.id}')">מחיקה</button>
-    </div>`).join('');
+      ${w.archived
+        ? `<button class="icon-btn" title="החזרה לפעילים" onclick="unarchiveWorker('${w.id}')">החזרה</button>`
+        : `<button class="icon-btn" title="מחיקה" onclick="removeWorker('${w.id}')">מחיקה</button>`}
+    </div>`;
+  const all = ROLE_ORDER.flatMap(role=>workers.filter(w=>w.role===role));
+  const arch = all.filter(w=>w.archived);
+  el.innerHTML = all.filter(activeW).map(row).join('') +
+    (arch.length ? `<div style="margin:12px 0 4px;font-size:.8rem;color:var(--ink-soft)">ארכיון (${arch.length})</div>` + arch.map(row).join('') : '');
 }
 function resetWorkerForm(){
   document.getElementById('wName').value='';
@@ -1517,16 +1528,23 @@ async function saveWorker(){
   await persistWorkers();
   renderWorkersList(); resetWorkerForm(); toast('נשמר ✓');
 }
+async function unarchiveWorker(id){
+  const w = workers.find(x=>x.id===id); if(!w) return;
+  delete w.archived; await persistWorkers(); renderWorkersList(); render(); toast('הוחזר לפעילים');
+}
 async function removeWorker(id){
   const w = workers.find(x=>x.id===id); if(!w) return;
   const hasJobs = Object.values(jobs).some(arr=>arr.some(j=>j.workerId===id));
-  if(!confirm(`למחוק את ${w.name}?` + (hasJobs ? '\nכל העבודות המשויכות אליו יימחקו גם.' : ''))) return;
+  if(hasJobs){
+    /* עובד עם היסטוריה לא נמחק: מועבר לארכיון, והשיבוצים הקודמים שלו נשמרים */
+    if(!confirm(`להעביר את ${w.name} לארכיון?\nהשיבוצים הקודמים שלו נשמרים, והוא לא יופיע בשבועות שבהם אין לו שיבוץ.`)) return;
+    w.archived = true;
+    await persistWorkers(); renderWorkersList(); render(); toast('הועבר לארכיון');
+    return;
+  }
+  if(!confirm(`למחוק את ${w.name}?`)) return;
   workers = workers.filter(x=>x.id!==id);
-  Object.keys(jobs).forEach(dk=>{
-    jobs[dk] = jobs[dk].filter(j=>j.workerId!==id);
-    if(jobs[dk].length===0) delete jobs[dk];
-  });
-  await persistWorkers(); await persistJobs();
+  await persistWorkers();
   renderWorkersList(); toast('נמחק');
 }
 
@@ -1652,6 +1670,24 @@ function applyServer(d){
   baseState = cloneJ({ workers, jobs, sites, types });
   lsSet(KEYS.workers,workers); lsSet(KEYS.jobs,jobs); lsSet(KEYS.sites,sites); lsSet(KEYS.types,types);
 }
+/* הגנה מפני דריסה: (1) רשימה שמחליפה את רוב העובדים הקיימים בבת אחת נחסמת;
+   (2) עובד שיש לו שיבוצים לא נעלם מהרשימה, גם אם נמחק - הוא חוזר כ"ארכיון". כך שיבוץ לעולם לא מאבד את העובד שלו. */
+function guardWorkers(merged, srv, base){
+  const srvW = srv.workers || [];
+  const newIds = new Set((merged.workers||[]).map(w=>w.id));
+  if(srvW.length >= 5){
+    const kept = srvW.filter(w=>newIds.has(w.id)).length;
+    if(kept < srvW.length/2) throw new Error('GUARD_WORKERS: ניסיון להחליף את רשימת העובדים נחסם');
+  }
+  const used = new Set();
+  Object.values(merged.jobs||{}).forEach(arr=>(arr||[]).forEach(j=>j&&j.workerId&&used.add(j.workerId)));
+  const pool = [...srvW, ...((base&&base.workers)||[])];
+  used.forEach(id=>{
+    if(newIds.has(id)) return;
+    const rec = pool.find(w=>w.id===id);
+    if(rec){ merged.workers.push(Object.assign({}, rec, {archived:true})); newIds.add(id); }
+  });
+}
 async function fbSaveNow(){
   if(fbSaving){ scheduleFbSave(); return; }
   /* אין שמירה לפני שנטען המצב מהשרת: שמירה מוקדמת דרסה את רשימת העובדים */
@@ -1671,13 +1707,16 @@ async function fbSaveNow(){
         sites: pickList(srv.sites, base.sites, mine.sites),
         types: pickList(srv.types, base.types, mine.types),
       };
+      guardWorkers(merged, srv, base);
       tx.set(SCHED_REF, merged);
     });
     applyServer(merged); render();
     setSyncChip('ok','מסונכרן ✓');
   }catch(e){
-    setSyncChip('err','שגיאת שמירה');
+    const guard = String(e && e.message || '').startsWith('GUARD_');
+    setSyncChip('err', guard ? 'שמירה חריגה נחסמה' : 'שגיאת שמירה');
     console.error('fbSave error', e);
+    if(guard){ try{ const snap = await SCHED_REF.get(); if(snap.exists){ applyServer(snap.data()); render(); } }catch(_){} toast('נחסמה שמירה שהייתה מוחקת את רשימת העובדים. הנתונים נטענו מחדש מהענן.'); }
   }
   fbSaving = false;
 }
@@ -1685,14 +1724,24 @@ function startLiveSync(onFirst){
   let first = true;
   SCHED_REF.onSnapshot(snap=>{
     if(snap.metadata.hasPendingWrites) return;
-    if(!snap.exists){ if(first){ first = false; if(!workers.length) workers = buildDefaultWorkers(); if(!sites.length) sites=[...DEFAULT_SITES]; if(!types.length) types=[...DEFAULT_TYPES]; baseState = { workers:[], jobs:{}, sites:[], types:[] }; fbSaveNow(); } return; }
+    if(!snap.exists){ if(first){ first = false; if(!sites.length) sites=[...DEFAULT_SITES]; if(!types.length) types=[...DEFAULT_TYPES]; baseState = { workers:[], jobs:{}, sites:[], types:[] }; fbSaveNow(); } return; }
     // שינוי מקומי שעוד לא נשמר - לא דורסים; השמירה תמזג אותו עם המצב העדכני
     if((fbTimer || fbSaving) && !first) return;
     applyServer(snap.data());
     render();
     setSyncChip('ok','מסונכרן ✓');
-    if(first){ first = false; if(onFirst) onFirst(); }
+    if(first){ first = false; dailyBackup(snap.data()); if(onFirst) onFirst(); }
   }, e=>{ setSyncChip('err','לא מחובר לענן'); console.error('live sync', e); });
+}
+/* גיבוי יומי בענן: הפתיחה הראשונה של היום שומרת עותק (vas/schedule_backup_YYYYMMDD). אפשר לחזור לכל יום. */
+async function dailyBackup(d){
+  try{
+    if(!d || !Array.isArray(d.workers) || d.workers.length < 3) return;
+    const id = 'schedule_backup_' + dateKey(new Date()).replace(/-/g,'');
+    const ref = db.collection('vas').doc(id);
+    const ex = await ref.get(); if(ex.exists) return;
+    await ref.set(Object.assign({}, d, { backupAt: new Date().toISOString() }));
+  }catch(e){ console.warn('daily backup', e); }
 }
 async function fbLoad(){
   try{

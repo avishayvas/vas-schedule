@@ -314,7 +314,7 @@ function goToday(){
 function renderWorkerFilter(){
   const sel = document.getElementById('workerFilter');
   const cur = sel.value;
-  const ws = ROLE_ORDER.flatMap(r=>(DATA.workers||[]).filter(w=>w.role===r));
+  const ws = ROLE_ORDER.flatMap(r=>(DATA.workers||[]).filter(w=>w.role===r && !w.archived));
   sel.innerHTML = '<option value="">כל העובדים</option>' +
     ws.map(w=>`<option value="${w.id}">${esc(w.name)}</option>`).join('');
   if([...sel.options].some(o=>o.value===cur)) sel.value = cur;
@@ -403,7 +403,8 @@ function renderWeekTable(filterW){
   const ds = weekDates();
   const todayKey = dateKey(new Date());
   const workerById = {}; (DATA.workers||[]).forEach(w=>workerById[w.id]=w);
-  let workersToShow = ROLE_ORDER.flatMap(r=>(DATA.workers||[]).filter(w=>w.role===r));
+  const dksV = ds.map(dateKey);
+  let workersToShow = ROLE_ORDER.flatMap(r=>(DATA.workers||[]).filter(w=>w.role===r && (!w.archived || dksV.some(dk=>((DATA.jobs||{})[dk]||[]).some(j=>j.workerId===w.id)))));
   if(filterW) workersToShow = workersToShow.filter(w=>w.id===filterW);
   let html = '<div class="table-wrap"><table class="sched"><thead><tr><th class="worker-col">עובד</th>';
   ds.forEach(d=>{
