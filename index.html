@@ -1287,7 +1287,7 @@ async function deleteJob(){
     if(idx>-1){ arr.splice(idx,1); if(arr.length===0) delete jobs[editingJob.dateKey]; }
   }
   await persistJobs();
-  closeJobModal(); render(); toast('נמחק');
+  closeJobModal(); render(); toast(j.linkKey ? 'הוסר מהלו"ז. הקריאה עצמה נשארת פתוחה' : 'נמחק');
 }
 async function duplicateJob(){
   if(!editingJob) return;
@@ -1688,6 +1688,19 @@ function guardWorkers(merged, srv, base){
     if(rec){ merged.workers.push(Object.assign({}, rec, {archived:true})); newIds.add(id); }
   });
 }
+/* שורה מקושרת (קריאה / משימה) שנמחקה כאן ביד: נרשמת ב-hidden, כדי שמרכז המשימות לא יחזיר אותה.
+   הקריאה עצמה לא משתנה; כשמשנים לה תאריך או משבצים מחדש, מרכז המשימות מוחק את הרישום והיא חוזרת ללו"ז. */
+let skipHideOnce = false;
+function mergeHidden(serverHidden, base, local){
+  const out = cloneJ(serverHidden || {});
+  const L = flatJobs(local), still = new Set();
+  L.forEach(({j})=>{ if(j.linkKey) still.add(j.linkKey+'|'+j.workerId); });
+  flatJobs(base).forEach(({j},id)=>{
+    if(!j.linkKey || !j.workerId || j.status==='done' || L.has(id) || still.has(j.linkKey+'|'+j.workerId)) return;
+    (out[j.linkKey] = out[j.linkKey] || {})[j.workerId] = { at: new Date().toISOString() };
+  });
+  return out;
+}
 async function fbSaveNow(){
   if(fbSaving){ scheduleFbSave(); return; }
   /* אין שמירה לפני שנטען המצב מהשרת: שמירה מוקדמת דרסה את רשימת העובדים */
@@ -1704,12 +1717,14 @@ async function fbSaveNow(){
         version: VERSION, updatedAt: new Date().toISOString(),
         workers: pickList(srv.workers, base.workers, mine.workers),
         jobs: mergeJobs(srv.jobs || {}, base.jobs, mine.jobs),
+        hidden: skipHideOnce ? (srv.hidden || {}) : mergeHidden(srv.hidden, base.jobs, mine.jobs),
         sites: pickList(srv.sites, base.sites, mine.sites),
         types: pickList(srv.types, base.types, mine.types),
       };
       guardWorkers(merged, srv, base);
       tx.set(SCHED_REF, merged);
     });
+    skipHideOnce = false;
     applyServer(merged); render();
     setSyncChip('ok','מסונכרן ✓');
   }catch(e){
@@ -1785,6 +1800,7 @@ function importData(ev){
       const data = JSON.parse(reader.result);
       if(!Array.isArray(data.workers) || typeof data.jobs !== 'object') throw new Error('bad format');
       if(!confirm('השחזור יחליף את כל הנתונים הקיימים. להמשיך?')) return;
+      skipHideOnce = true;
       workers = data.workers; jobs = data.jobs; sites = data.sites || sites; types = data.types || types;
       Object.values(jobs).forEach(arr=>arr.forEach(j=>{ if(j.type===undefined) j.type=''; }));
       await persistWorkers(); await persistJobs(); await persistSites(); await persistTypes();
