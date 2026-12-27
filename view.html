@@ -321,7 +321,8 @@ function renderWorkerFilter(){
 }
 
 function jobsFor(dk, filterW){
-  let arr = ((DATA.jobs||{})[dk]||[]).slice();
+  const hid = DATA.hidden || {};   // שורות שנמחקו ביד בלו"ז
+  let arr = ((DATA.jobs||{})[dk]||[]).filter(j=>!(j && j.linkKey && j.status!=='done' && hid[j.linkKey] && hid[j.linkKey][j.workerId]));
   if(filterW) arr = arr.filter(j=>j.workerId===filterW);
   return arr.sort(jobSort);
 }

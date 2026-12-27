@@ -1659,9 +1659,20 @@ const pickList = (server, base, local) => {
   if((!local || !local.length) && server && server.length) return server;
   return local;
 };
+/* שורה שנמחקה ביד רשומה ב-hidden ולא מוצגת, גם אם מסך ישן של מרכז המשימות החזיר אותה למסמך */
+function stripHidden(J, hidden){
+  const out = {};
+  Object.entries(J||{}).forEach(([dk,arr])=>{
+    const keep = (arr||[]).filter(j=>!(j && j.linkKey && j.status!=='done' && hidden && hidden[j.linkKey] && hidden[j.linkKey][j.workerId]));
+    if(keep.length) out[dk] = keep;
+  });
+  return out;
+}
+let lastHidden = {};   // מסך ישן של הלו"ז שומר בלי hidden; כך הרישום לא הולך לאיבוד
 function applyServer(d){
+  if(d.hidden!==undefined) lastHidden = d.hidden || {};
   if(Array.isArray(d.workers) && d.workers.length) workers = d.workers;
-  jobs = d.jobs || {};
+  jobs = stripHidden(d.jobs, lastHidden);
   if(Array.isArray(d.sites) && d.sites.length) sites = d.sites;
   if(Array.isArray(d.types) && d.types.length) types = d.types;
   Object.values(jobs).forEach(arr=>arr.forEach(j=>{
@@ -1693,8 +1704,10 @@ function guardWorkers(merged, srv, base){
 let skipHideOnce = false;
 function mergeHidden(serverHidden, base, local){
   const out = cloneJ(serverHidden || {});
-  const L = flatJobs(local), still = new Set();
-  L.forEach(({j})=>{ if(j.linkKey) still.add(j.linkKey+'|'+j.workerId); });
+  const L = flatJobs(local), still = new Set(), had = new Set();
+  flatJobs(base).forEach(({j})=>{ if(j.linkKey) had.add(j.linkKey+'|'+j.workerId); });
+  L.forEach(({j})=>{ if(!j.linkKey) return; const k = j.linkKey+'|'+j.workerId; still.add(k);
+    if(!had.has(k) && out[j.linkKey]) delete out[j.linkKey][j.workerId]; });   // שובץ כאן מחדש ביד
   flatJobs(base).forEach(({j},id)=>{
     if(!j.linkKey || !j.workerId || j.status==='done' || L.has(id) || still.has(j.linkKey+'|'+j.workerId)) return;
     (out[j.linkKey] = out[j.linkKey] || {})[j.workerId] = { at: new Date().toISOString() };
@@ -1717,7 +1730,7 @@ async function fbSaveNow(){
         version: VERSION, updatedAt: new Date().toISOString(),
         workers: pickList(srv.workers, base.workers, mine.workers),
         jobs: mergeJobs(srv.jobs || {}, base.jobs, mine.jobs),
-        hidden: skipHideOnce ? (srv.hidden || {}) : mergeHidden(srv.hidden, base.jobs, mine.jobs),
+        hidden: skipHideOnce ? {} : mergeHidden(srv.hidden===undefined ? lastHidden : srv.hidden, base.jobs, mine.jobs),
         sites: pickList(srv.sites, base.sites, mine.sites),
         types: pickList(srv.types, base.types, mine.types),
       };
